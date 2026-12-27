@@ -74,8 +74,5 @@ jobs:
           done
           echo "Redis is ready!"
 
-      - name: Run database migrations
-        run: yarn prisma migrate deploy && yarn prisma generate
-
       - name: Run tests
         run: npm test

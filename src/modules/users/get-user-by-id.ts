@@ -1,5 +1,5 @@
 import z from 'zod';
-import { User } from '@/generated/prisma/client';
+import type { User } from '@/prisma';
 import { createService } from '@/utils/create-service';
 
 const GetUserByIdSchema = z.object({
@@ -9,6 +9,6 @@ const GetUserByIdSchema = z.object({
 export const getUserById = createService(
   GetUserByIdSchema,
   async (input, prisma): Promise<User | null> => {
-    return prisma.user.findUnique({ where: { id: input.id } });
+    return prisma.orm.public.User.first({ id: input.id });
   }
 );

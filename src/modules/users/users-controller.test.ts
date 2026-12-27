@@ -1,7 +1,6 @@
 import request from 'supertest';
 import { app } from '@/app';
-import { User } from '@/generated/prisma/client';
-import { prisma } from '@/prisma';
+import { prisma, type User } from '@/prisma';
 import { appRequest, appRequestWithAuth, expectValidationError, Testdata } from '@/tests';
 import { PaginatedResult } from '@/utils/paginate';
 
@@ -81,7 +80,7 @@ describe('users-controller', () => {
 
       expect(protectedRes.status).toBe(200);
 
-      await prisma.user.delete({ where: { id: createRes.body.id } });
+      await prisma.orm.public.User.where({ id: createRes.body.id }).deleteFirst();
     });
 
     it('returns 422 for invalid body', async () => {
@@ -227,7 +226,7 @@ describe('users-controller', () => {
       expect(response.status).toBe(200);
       expect(response.body).toStrictEqual(user);
 
-      const found = await prisma.user.findUnique({ where: { id: user.id } });
+      const found = await prisma.orm.public.User.first({ id: user.id });
       expect(found).toBeNull();
     });
 

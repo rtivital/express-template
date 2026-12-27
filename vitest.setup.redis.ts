@@ -10,7 +10,7 @@ afterAll(async () => {
     await redisClient.flushAll();
     await redisClient.quit();
   }
-  await prisma.$disconnect();
+  await prisma.close();
 });
 
 afterEach(async () => {

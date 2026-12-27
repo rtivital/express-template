@@ -1,21 +1,16 @@
-generator client {
-  provider               = "prisma-client"
-  output                 = "../src/generated/prisma"
-  runtime                = "nodejs"
-  moduleFormat           = "cjs"
-  generatedFileExtension = "ts"
-  importFileExtension    = "ts"
-}
+// use prisma-8
 
-datasource db {
-  provider = "postgresql"
+capabilities {
+  +postgres15
+  +postgresDriver
 }
 
 // --- template start
 model User {
   id    Int    @id @default(autoincrement())
-  email String @unique
+  email String
   name  String
 
+  @@index([email], unique: true, map: "users_email_key")
   @@map("users")
 }

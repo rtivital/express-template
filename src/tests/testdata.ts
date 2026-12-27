@@ -1,25 +1,22 @@
-import { Prisma, User } from '@/generated/prisma/client';
-import { prisma } from '@/prisma';
+import { prisma, type PrismaClient, type User } from '@/prisma';
 
 export class Testdata {
-  #tx: Prisma.TransactionClient;
+  #tx: PrismaClient;
   users: User[];
 
   static randomEmail() {
     return `${Math.random()}@testdata.com`;
   }
 
-  constructor(tx?: Prisma.TransactionClient) {
+  constructor(tx: PrismaClient = prisma) {
     this.users = [];
-    this.#tx = tx || prisma;
+    this.#tx = tx;
   }
 
-  async createUser(tx: Prisma.TransactionClient = this.#tx): Promise<User> {
-    const user = await tx.user.create({
-      data: {
-        email: Testdata.randomEmail(),
-        name: 'Testdata user',
-      },
+  async createUser(tx: PrismaClient = this.#tx): Promise<User> {
+    const user = await tx.orm.public.User.create({
+      email: Testdata.randomEmail(),
+      name: 'Testdata user',
     });
 
     this.users.push(user);
@@ -27,17 +24,21 @@ export class Testdata {
     return user;
   }
 
-  async createUsers(count: number, tx: Prisma.TransactionClient = this.#tx) {
-    const creationPromises = [];
-    for (let i = 0; i < count; i++) {
-      creationPromises.push(this.createUser(tx));
-    }
-    await Promise.all(creationPromises);
+  async createUsers(count: number, tx: PrismaClient = this.#tx) {
+    const users = await tx.orm.public.User.createAll(
+      Array.from({ length: count }, () => ({
+        email: Testdata.randomEmail(),
+        name: 'Testdata user',
+      }))
+    );
+    this.users.push(...users);
   }
 
-  async teardown(tx: Prisma.TransactionClient = this.#tx) {
-    await tx.user.deleteMany({
-      where: { id: { in: this.users.map((u) => u.id) } },
-    });
+  async teardown(tx: PrismaClient = this.#tx) {
+    const ids = this.users.map((user) => user.id);
+    if (ids.length) {
+      await tx.orm.public.User.where((user) => user.id.in(ids)).deleteAndCount();
+      this.users = [];
+    }
   }
 }

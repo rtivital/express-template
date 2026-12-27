@@ -16,7 +16,7 @@ const start = async () => {
     });
   } catch (error) {
     redisClient.destroy();
-    await prisma.$disconnect();
+    await prisma.close();
     logger.fatal(error, 'Server failed to start');
     throw error;
   }
@@ -35,7 +35,7 @@ const shutdown = async (signal: string) => {
       logger.info('HTTP server closed');
 
       try {
-        await prisma.$disconnect();
+        await prisma.close();
         logger.info('Database connection closed');
 
         if (redisClient.isOpen) {

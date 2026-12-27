@@ -6,10 +6,8 @@ const users = [
   { email: 'carol@example.com', name: 'Seeded Carol' },
 ];
 
-for (const user of users) {
-  await prisma.user.upsert({
-    where: { email: user.email },
-    update: {}, // nothing to update if already exists
-    create: user,
-  });
+try {
+  await prisma.orm.public.User.createAndCount(users, { onConflict: 'skip' });
+} finally {
+  await prisma.close();
 }

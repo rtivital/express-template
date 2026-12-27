@@ -48,7 +48,7 @@ describe('session-guard', () => {
     expect(cookie).toBeDefined();
 
     // Delete the user so the session points to a non-existing user
-    await prisma.user.delete({ where: { id: user.id } });
+    await prisma.orm.public.User.where({ id: user.id }).deleteFirst();
 
     // Now perform an authenticated request with the stale session
     const res = await request(app).get('/api/v1/users').set('Cookie', cookie);

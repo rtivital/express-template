@@ -6,7 +6,7 @@ import swaggerUi from 'swagger-ui-express';
 import { env } from '@/env';
 import { sessionMiddleware } from '@/middlewares/session';
 import { openApiSpec } from '@/openapi';
-import { prisma } from '@/prisma';
+import { pingPrisma } from '@/prisma';
 import { httpLogger } from './logger';
 import { errorHandler } from './middlewares/error-handler';
 import { trailingSlashRedirect } from './middlewares/trailing-slash-redirect';
@@ -42,7 +42,7 @@ if (env.CORS) {
 app.use(sessionMiddleware);
 
 app.get('/health', async (_req, res) => {
-  await prisma.$queryRaw`SELECT 1`;
+  await pingPrisma();
   res.json({ status: 'ok' });
 });
 

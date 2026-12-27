@@ -1,6 +1,6 @@
 import "express"
 import "express-session"
-import { User } from "@/generated/prisma/client"
+import type { User } from "@/prisma"
 
 declare module "express-session" {
   interface SessionData {

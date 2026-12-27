@@ -93,5 +93,6 @@ node_modules/
 
 # Project files
 /src/generated/prisma
+/prisma/migrations/app/refs/db.json
 /dist
 openapi.json
