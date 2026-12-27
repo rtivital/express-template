@@ -1,20 +1,15 @@
 import status from 'http-status';
 import { HttpError } from '@/errors';
-import { User } from '@/generated/prisma/client';
+import type { User } from '@/prisma';
 import { createService } from '@/utils/create-service';
 import { IdObjectSchema } from '@/validation';
-import { getUserById } from './get-user-by-id';
 
 export const deleteUser = createService(IdObjectSchema, async (input, prisma): Promise<User> => {
-  const existingUser = await getUserById({ id: input.id }, prisma);
+  const user = await prisma.orm.public.User.where({ id: input.id }).deleteFirst();
 
-  if (!existingUser) {
+  if (!user) {
     throw new HttpError(status.NOT_FOUND, 'User not found');
   }
-
-  const user = await prisma.user.delete({
-    where: { id: existingUser.id },
-  });
 
   return user;
 });

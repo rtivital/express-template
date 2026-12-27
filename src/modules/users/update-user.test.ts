@@ -6,7 +6,7 @@ describe('update-user', () => {
   const testdata = new Testdata();
 
   it('updates an existing user with valid input', async () => {
-    await prisma.$transaction(async (tx) => {
+    await prisma.transaction(async (tx) => {
       const user = await testdata.createUser(tx);
       const newEmail = Testdata.randomEmail();
       const newName = 'Updated User';
@@ -18,7 +18,7 @@ describe('update-user', () => {
         name: newName,
       });
 
-      const found = await tx.user.findUnique({ where: { id: user.id } });
+      const found = await tx.orm.public.User.first({ id: user.id });
       expect(found).toStrictEqual({
         id: user.id,
         email: newEmail,
@@ -30,7 +30,7 @@ describe('update-user', () => {
   });
 
   it('throws an error when user does not exist', async () => {
-    await prisma.$transaction(async (tx) => {
+    await prisma.transaction(async (tx) => {
       await expect(
         updateUser({ id: -1, email: Testdata.randomEmail(), name: 'Name' }, tx)
       ).rejects.toThrow('User not found');

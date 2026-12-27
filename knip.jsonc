@@ -1,8 +1,9 @@
 {
   "$schema": "./node_modules/knip/schema.json",
+  "prisma": {
+    "entry": ["prisma.config.ts", "prisma/schema.prisma", "prisma/migrations/app/*/migration.ts"]
+  },
   "ignoreDependencies": [
-    // Imported by the gitignored generated Prisma client.
-    "@prisma/client",
     // Loaded by Pino using its transport target name.
     "pino-pretty"
   ]

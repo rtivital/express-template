@@ -1,12 +1,11 @@
-import { defineConfig, env } from 'prisma/config';
+import { defineConfig as ormConfig } from '@prisma/orm-postgres/config';
+import { definePrismaConfig } from 'prisma/config';
 
-export default defineConfig({
-  schema: 'prisma/schema.prisma',
-  migrations: {
-    path: 'prisma/migrations',
-    seed: 'tsx prisma/seeds/index.ts',
-  },
-  datasource: {
-    url: env('DATABASE_URL'),
-  },
+export default definePrismaConfig({
+  orm: ormConfig({
+    contract: './prisma/schema.prisma',
+    output: './src/generated/prisma',
+    migrations: { dir: './prisma/migrations' },
+    db: { connection: process.env.DATABASE_URL },
+  }),
 });

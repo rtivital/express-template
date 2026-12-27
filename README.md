@@ -1,6 +1,6 @@
 # Express template
 
-A basic express server template with TypeScript, ESM, Oxlint, and Oxfmt. Node.js 24+ is required.
+A basic Express server template with TypeScript, ESM, Prisma 8, Oxlint, and Oxfmt. Use Node.js 24.11+ on the 24.x line or Node.js 26+.
 
 ## Getting started
 
@@ -8,8 +8,24 @@ A basic express server template with TypeScript, ESM, Oxlint, and Oxfmt. Node.js
 2. Run `nvm use` – it will install the required Node.js version if it is not installed yet.
 3. Install dependencies: `yarn`
 4. Create `.env` file from `.env.example`: `cp .env.example .env`. Change the values if needed.
-5. Generate OpenAPI specification: `npm run openapi:export`
-6. Run the server: `npm run dev`
+5. Start PostgreSQL 15+ and Redis. Create the database named in `DATABASE_URL`.
+6. Generate the Prisma contract: `npm run prisma:generate`
+7. Apply migrations to the new database: `yarn prisma db migrate`
+8. Generate OpenAPI specification: `npm run openapi:export`
+9. Run the server: `npm run dev`
+
+## Database migrations
+
+For an existing database with the template's Prisma 7 schema, run `npm run prisma:generate`
+and then `yarn prisma db sign` once **before** `yarn prisma db migrate`. This verifies the
+existing schema and records the Prisma 8 baseline without recreating the `users` table.
+
+After editing `prisma/schema.prisma`, run `npm run prisma:generate`, then
+`yarn prisma migration plan --name <name>`. Review the migration, apply it with
+`yarn prisma db migrate`, and commit the migration and snapshot under `prisma/migrations`.
+
+For `npm test`, use a separate PostgreSQL database and Redis instance as configured
+in `.env.test`. The suite applies migrations and flushes Redis between tests.
 
 ## Build for production
 
@@ -23,6 +39,9 @@ A basic express server template with TypeScript, ESM, Oxlint, and Oxfmt. Node.js
 | `npm run dev`            | start the server in development mode                                           |
 | `npm run build`          | build the server for production                                                |
 | `npm start`              | start the server in production mode (it is required to build the server first) |
+| `npm run prisma:generate` | emit the Prisma runtime contract and TypeScript types                         |
+| `npm run prisma:seed`    | add example users to the database                                              |
+| `npm run prisma:migrate:test` | apply migrations to the test database                                     |
 | `npm run lint`           | run Oxlint                                                                     |
 | `npm run knip`           | check for unused files, exports and dependencies                               |
 | `npm run typecheck`      | run TypeScript type checking                                                   |

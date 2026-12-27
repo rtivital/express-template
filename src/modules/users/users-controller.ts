@@ -109,7 +109,7 @@ UsersController.post('/api/v1/users/logout', sessionGuard, async (req, res) => {
 });
 
 UsersController.post('/api/v1/users', validate(BaseUserSchema), async (req, res) => {
-  const user = await prisma.user.create({ data: req.body });
+  const user = await prisma.orm.public.User.create(req.body);
   req.session.userId = user.id;
   req.user = user;
 

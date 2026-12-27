@@ -6,20 +6,20 @@ describe('delete-user', () => {
   const testdata = new Testdata();
 
   it('deletes an existing user', async () => {
-    await prisma.$transaction(async (tx) => {
+    await prisma.transaction(async (tx) => {
       const user = await testdata.createUser(tx);
 
       const deleted = await deleteUser({ id: user.id }, tx);
       expect(deleted).toStrictEqual(user);
 
-      const found = await tx.user.findUnique({ where: { id: user.id } });
+      const found = await tx.orm.public.User.first({ id: user.id });
       expect(found).toBeNull();
       await testdata.teardown(tx);
     });
   });
 
   it('throws an error when user does not exist', async () => {
-    await prisma.$transaction(async (tx) => {
+    await prisma.transaction(async (tx) => {
       await expect(deleteUser({ id: -1 }, tx)).rejects.toThrow('User not found');
     });
   });
